@@ -119,7 +119,10 @@ test("the heat card draws Bezel Charts' gauge, with the same answer in words", a
   const gauge = card.locator("bezel-gauge");
   await expect(gauge).toBeVisible();
   const label = await gauge.evaluate(
-    (element) => element.shadowRoot?.querySelector("svg")?.getAttribute("aria-label") ?? "",
+    (element) =>
+      element.shadowRoot
+        ?.querySelector("[aria-roledescription=chart]")
+        ?.getAttribute("aria-label") ?? "",
   );
   expect(label).toContain("18.1");
   const box = await gauge.boundingBox();
