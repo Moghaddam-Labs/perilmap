@@ -6,6 +6,17 @@ All notable changes to PerilMap are recorded here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- The website uses Bezel Charts 1.12.0 (from 1.1.0). The gauge and the borough chart look the same, with
+  1.12.0's drawing fixes.
+
+### Fixed
+
+- The browser tests read each chart's description from the chart itself. Since Bezel Charts 1.2.0 that
+  label sits on the chart's wrapper rather than its SVG, so the old tests found nothing and the website
+  dependency update failed.
+
 ## [1.0.0] - 2026-11-09
 
 First public release, live at [perilmap.vercel.app](https://perilmap.vercel.app).

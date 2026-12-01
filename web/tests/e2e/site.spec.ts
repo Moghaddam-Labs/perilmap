@@ -158,7 +158,10 @@ for (const [width, kind] of [
     await visible.scrollIntoViewIfNeeded();
     expect(await visible.getAttribute("horizontal")).toBe(kind === "horizontal" ? "" : null);
     const summary = await visible.evaluate(
-      (element) => element.shadowRoot?.querySelector("svg")?.getAttribute("aria-label") ?? "",
+      (element) =>
+        element.shadowRoot
+          ?.querySelector("[aria-roledescription=chart]")
+          ?.getAttribute("aria-label") ?? "",
     );
     expect(summary).toContain("2 series stacked across 33 groups");
   });
