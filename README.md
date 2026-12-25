@@ -27,6 +27,12 @@ website's [About the data](https://perilmap.vercel.app/about) and
 
 ## How the code is organised
 
+<!-- bezel-diagram:start -->
+<!-- bezel-diagram:end -->
+
+Drawn by [Bezel Diagram](https://github.com/ShazMoghaddam/bezel-diagram) from
+[`bezel-diagram.yml`](bezel-diagram.yml), with a line of code behind every arrow.
+
 - `perilmap/core`: the region-agnostic core. It finds the region for a location and gathers a result
   from each peril. It knows nothing about any real place, and a test enforces that.
 - `perilmap/regions/london`: the London plug-in. It reads the flood and heat files and supplies each
