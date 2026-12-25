@@ -1,0 +1,167 @@
+# How PerilMap fits together. Bezel Diagram draws the picture in the README from this file:
+# https://github.com/ShazMoghaddam/bezel-diagram
+# Each arrow has a quote from the code as proof. Change last-checked after checking them against the code.
+
+repo:
+  name: PerilMap
+  link: https://github.com/Moghaddam-Labs/perilmap
+  about: Shows the climate risks around a London home, before the insurance quote arrives.
+  built-with: Python, FastAPI, Next.js, Bezel Charts
+  made-by: Shaz Moghaddam
+  last-checked: 2026-12-25
+
+direction: vertical
+
+# The order here sets the colours: blue, green, amber, then rose.
+groups:
+  data: Data preparation
+  api: Risk API
+  site: Website
+  ship: Checks and release
+
+boxes:
+  sources:
+    name: Official flood and heat data
+    kind: outside
+  postcodes:
+    name: postcodes.io
+    kind: outside
+  maps:
+    name: OpenFreeMap
+    kind: outside
+  charts:
+    name: Bezel Charts
+    kind: outside
+  visitor:
+    name: Someone checking a home
+    kind: outside
+
+  builder:
+    name: Data builder
+    kind: code
+    group: data
+    path: data_test/
+
+  london:
+    name: London plug-in
+    kind: code
+    group: api
+    path: perilmap/regions/london/
+  core:
+    name: Risk assessment
+    kind: code
+    group: api
+    path: perilmap/core/
+  api:
+    name: Web API
+    kind: code
+    group: api
+    path: perilmap/api/
+
+  website:
+    name: PerilMap website
+    kind: page
+    group: site
+    path: web/src/
+
+  ci:
+    name: CI checks
+    kind: automation
+    group: ship
+    path: .github/workflows/ci.yml
+  deploy:
+    name: Cloud Run release
+    kind: code
+    group: ship
+    path: scripts/deploy.sh
+
+arrows:
+  # The main path: from official data to someone's results.
+  - from: sources
+    to: builder
+    label: gives downloads
+    main: true
+    proof:
+      file: data_test/sources.py
+      text: with pyogrio.open_arrow(
+  - from: builder
+    to: london
+    label: builds data files
+    main: true
+    proof:
+      file: data_test/grid.py
+      text: dataset.write(grid, 1)
+  - from: london
+    to: core
+    label: gives each risk
+    main: true
+    proof:
+      file: perilmap/core/assessment.py
+      text: results=tuple(assess_peril(peril, location) for peril in region.perils),
+  - from: core
+    to: api
+    label: returns all risks
+    main: true
+    proof:
+      file: perilmap/api/app.py
+      text: return assessment_response(assess(location, request.app.state.registry))
+  - from: api
+    to: website
+    label: sends results
+    main: true
+    proof:
+      file: web/src/lib/api/client.ts
+      text: const result = await postJson("/v1/assessments", rounded(spot), signal);
+  - from: website
+    to: visitor
+    label: shows risks
+    main: true
+    proof:
+      file: web/src/components/NearestZonesTable.tsx
+      text: "<td className={zone.metres === null ? styles.none : undefined}>{zone.label}</td>"
+
+  # What the website and API get from elsewhere.
+  - from: visitor
+    to: website
+    label: enters a postcode
+    proof:
+      file: web/src/components/PostcodeSearch.tsx
+      text: const text = inputRef.current?.value ?? "";
+  - from: postcodes
+    to: api
+    label: finds postcodes
+    proof:
+      file: perilmap/api/postcodes.py
+      text: response = self._client.get(f"/postcodes/{quote(postcode, safe='')}")
+  - from: maps
+    to: website
+    label: supplies the map
+    proof:
+      file: web/src/lib/map.ts
+      text: export const MAP_TILE_ORIGIN = "https://tiles.openfreemap.org";
+  - from: charts
+    to: website
+    label: draws charts
+    proof:
+      file: web/src/lib/bezel.ts
+      text: import("bezel-charts")
+
+  # Checks and release.
+  - from: ci
+    to: api
+    label: tests
+    proof:
+      file: .github/workflows/ci.yml
+      text: "- run: pytest --strict-markers -ra"
+  - from: ci
+    to: website
+    label: tests
+    proof:
+      file: .github/workflows/ci.yml
+      text: "- run: npm run test:e2e"
+  - from: deploy
+    to: api
+    label: puts online
+    proof:
+      file: scripts/deploy.sh
+      text: gcloud run deploy "${SERVICE}" \

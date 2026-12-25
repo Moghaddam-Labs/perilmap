@@ -27,6 +27,56 @@ website's [About the data](https://perilmap.vercel.app/about) and
 
 ## How the code is organised
 
+<!-- bezel-diagram:start -->
+<!-- Written by Bezel Diagram. Change bezel-diagram.yml instead of this part, or your edits will be lost. -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/diagram-dark.svg">
+  <img src="docs/assets/diagram-light.svg" alt="Diagram of how PerilMap fits together. 7 parts of the repo in 4 groups: Data preparation, Risk API, Website and Checks and release. Outside the repo: Official flood and heat data, postcodes.io, OpenFreeMap, Bezel Charts and Someone checking a home. The main path goes from Official flood and heat data to Data builder, then London plug-in, then Risk assessment, then Web API, then PerilMap website, then Someone checking a home.">
+</picture>
+
+<details>
+<summary><strong>About this diagram</strong></summary>
+
+Shows the climate risks around a London home, before the insurance quote arrives.
+
+**Repo:** [PerilMap](<https://github.com/Moghaddam-Labs/perilmap>)<br>
+**Built with:** Python, FastAPI, Next.js, Bezel Charts<br>
+**Made by:** Shaz Moghaddam<br>
+**Last checked by a person:** 25 December 2026
+
+**In words**
+
+7 parts of the repo in 4 groups: Data preparation, Risk API, Website and Checks and release. Outside the repo: Official flood and heat data, postcodes.io, OpenFreeMap, Bezel Charts and Someone checking a home. The main path goes from Official flood and heat data to Data builder, then London plug-in, then Risk assessment, then Web API, then PerilMap website, then Someone checking a home.
+
+- **Data preparation:** Data builder (code that runs)
+- **Risk API:** London plug-in (code that runs), Risk assessment (code that runs), Web API (code that runs)
+- **Website:** PerilMap website (something to read)
+- **Checks and release:** CI checks (automation), Cloud Run release (code that runs)
+
+**Every arrow, with its proof** (the main path is in bold)
+
+| From | What happens | To | Proof in the code |
+|---|---|---|---|
+| Official flood and heat data | **gives downloads** | Data builder | [<code>data&#95;test/sources.py</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/data_test/sources.py)<br><code>with pyogrio.open&#95;arrow(</code> |
+| Data builder | **builds data files** | London plug-in | [<code>data&#95;test/grid.py</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/data_test/grid.py)<br><code>dataset.write(grid, 1)</code> |
+| London plug-in | **gives each risk** | Risk assessment | [<code>perilmap/core/assessment.py</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/perilmap/core/assessment.py)<br><code>results=tuple(assess&#95;peril(peril, location) for peril in region.perils),</code> |
+| Risk assessment | **returns all risks** | Web API | [<code>perilmap/api/app.py</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/perilmap/api/app.py)<br><code>return assessment&#95;response(assess(location, request.app.state.registry))</code> |
+| Web API | **sends results** | PerilMap website | [<code>web/src/lib/api/client.ts</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/web/src/lib/api/client.ts)<br><code>const result = await postJson(&#34;/v1/assessments&#34;, rounded(spot), signal);</code> |
+| PerilMap website | **shows risks** | Someone checking a home | [<code>web/src/components/NearestZonesTable.tsx</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/web/src/components/NearestZonesTable.tsx)<br><code>&#60;td className={zone.metres === null ? styles.none : undefined}&#62;{zone.label}&#60;/td&#62;</code> |
+| Someone checking a home | enters a postcode | PerilMap website | [<code>web/src/components/PostcodeSearch.tsx</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/web/src/components/PostcodeSearch.tsx)<br><code>const text = inputRef.current?.value ?? &#34;&#34;;</code> |
+| postcodes.io | finds postcodes | Web API | [<code>perilmap/api/postcodes.py</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/perilmap/api/postcodes.py)<br><code>response = self.&#95;client.get(f&#34;/postcodes/{quote(postcode, safe=&#39;&#39;)}&#34;)</code> |
+| OpenFreeMap | supplies the map | PerilMap website | [<code>web/src/lib/map.ts</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/web/src/lib/map.ts)<br><code>export const MAP&#95;TILE&#95;ORIGIN = &#34;https&#58;//tiles.openfreemap.org&#34;;</code> |
+| Bezel Charts | draws charts | PerilMap website | [<code>web/src/lib/bezel.ts</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/web/src/lib/bezel.ts)<br><code>import(&#34;bezel-charts&#34;)</code> |
+| CI checks | tests | Web API | [<code>.github/workflows/ci.yml</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/.github/workflows/ci.yml)<br><code>- run: pytest --strict-markers -ra</code> |
+| CI checks | tests | PerilMap website | [<code>.github/workflows/ci.yml</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/.github/workflows/ci.yml)<br><code>- run: npm run test:e2e</code> |
+| Cloud Run release | puts online | Web API | [<code>scripts/deploy.sh</code>](https://github.com/Moghaddam-Labs/perilmap/blob/HEAD/scripts/deploy.sh)<br><code>gcloud run deploy &#34;&#36;{SERVICE}&#34; &#92;</code> |
+
+</details>
+<!-- bezel-diagram:end -->
+
+Drawn by [Bezel Diagram](https://github.com/ShazMoghaddam/bezel-diagram) from
+[`bezel-diagram.yml`](bezel-diagram.yml), with a line of code behind every arrow.
+
 - `perilmap/core`: the region-agnostic core. It finds the region for a location and gathers a result
   from each peril. It knows nothing about any real place, and a test enforces that.
 - `perilmap/regions/london`: the London plug-in. It reads the flood and heat files and supplies each

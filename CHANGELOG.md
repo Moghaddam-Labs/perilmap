@@ -6,6 +6,12 @@ All notable changes to PerilMap are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A diagram in the README showing how PerilMap fits together, with a line of code behind every arrow. Bezel
+  Diagram draws it from `bezel-diagram.yml`, redraws it when that file changes, and leaves a comment on a pull
+  request when it may be out of date.
+
 ### Changed
 
 - The website uses Bezel Charts 1.12.0 (from 1.1.0). The gauge and the borough chart look the same, with
