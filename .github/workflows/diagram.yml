@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: ShazMoghaddam/bezel-diagram@v0.1.0
+      - uses: ShazMoghaddam/bezel-diagram@v0.1.1
         with:
           pictures: docs/assets
           checks: ci.yml
